@@ -24,7 +24,7 @@ import { createAltBufferPromise, setupRecreatingStartMarker } from './strategyHe
  * - `633;E` comamnd line reporting will likely not happen, so the command line contained in the
  *   execution start and end events will be of low confidence and chances are it will be wrong.
  * - Execution tracking may be incorrect, particularly when `executeCommand` calls are overlapped,
- *   such as Python activating the environment at the same time as Copilot executing a command. So
+ *   such as Python activating the environment at the same time as chat agent executing a command. So
  *   the end event for the execution may actually correspond to a different command.
  *
  * This strategy focuses on trying to get the most accurate output given these limitations and

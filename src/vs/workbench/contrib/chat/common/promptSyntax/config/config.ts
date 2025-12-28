@@ -64,9 +64,9 @@ export namespace PromptsConfig {
 	export const PROMPT_FILES_SUGGEST_KEY = 'chat.promptFilesRecommendations';
 
 	/**
-	 * Configuration key for use of the copilot instructions file.
+	 * Configuration key for use of the instructions file.
 	 */
-	export const USE_COPILOT_INSTRUCTION_FILES = 'github.copilot.chat.codeGeneration.useInstructionFiles';
+	export const USE_COPILOT_INSTRUCTION_FILES = 'chat.codeGeneration.useInstructionFiles';
 
 	/**
 	 * Configuration key for the AGENTS.md.

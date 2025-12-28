@@ -19,7 +19,6 @@ import { Barrier, timeout } from '../../../../base/common/async.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { getErrorMessage } from '../../../../base/common/errors.js';
 import { IDefaultAccount } from '../../../../base/common/defaultAccount.js';
-import { isString } from '../../../../base/common/types.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { isWeb } from '../../../../base/common/platform.js';
 import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
@@ -37,7 +36,6 @@ const CONTEXT_DEFAULT_ACCOUNT_STATE = new RawContextKey<string>('defaultAccountS
 
 interface IChatEntitlementsResponse {
 	readonly access_type_sku: string;
-	readonly copilot_plan: string;
 	readonly assigned_date: string;
 	readonly can_signup_for_limited: boolean;
 	readonly chat_enabled: boolean;
@@ -382,18 +380,6 @@ export class DefaultAccountManagementContribution extends Disposable implements 
 			return undefined;
 		}
 
-		if (this.isEnterpriseAuthenticationProvider(this.getDefaultAccountProviderId())) {
-			try {
-				const enterpriseUrl = this.getEnterpriseUrl();
-				if (!enterpriseUrl) {
-					return undefined;
-				}
-				return `${enterpriseUrl.protocol}//api.${enterpriseUrl.hostname}${enterpriseUrl.port ? ':' + enterpriseUrl.port : ''}/copilot_internal/user`;
-			} catch (error) {
-				this.logService.error(error);
-			}
-		}
-
 		return this.productService.defaultAccount?.chatEntitlementUrl;
 	}
 
@@ -402,36 +388,12 @@ export class DefaultAccountManagementContribution extends Disposable implements 
 			return undefined;
 		}
 
-		if (this.isEnterpriseAuthenticationProvider(this.getDefaultAccountProviderId())) {
-			try {
-				const enterpriseUrl = this.getEnterpriseUrl();
-				if (!enterpriseUrl) {
-					return undefined;
-				}
-				return `${enterpriseUrl.protocol}//api.${enterpriseUrl.hostname}${enterpriseUrl.port ? ':' + enterpriseUrl.port : ''}/copilot_internal/v2/token`;
-			} catch (error) {
-				this.logService.error(error);
-			}
-		}
-
 		return this.productService.defaultAccount?.tokenEntitlementUrl;
 	}
 
 	private getMcpRegistryDataUrl(): string | undefined {
 		if (!this.productService.defaultAccount) {
 			return undefined;
-		}
-
-		if (this.isEnterpriseAuthenticationProvider(this.getDefaultAccountProviderId())) {
-			try {
-				const enterpriseUrl = this.getEnterpriseUrl();
-				if (!enterpriseUrl) {
-					return undefined;
-				}
-				return `${enterpriseUrl.protocol}//api.${enterpriseUrl.hostname}${enterpriseUrl.port ? ':' + enterpriseUrl.port : ''}/copilot/mcp_registry`;
-			} catch (error) {
-				this.logService.error(error);
-			}
 		}
 
 		return this.productService.defaultAccount?.mcpRegistryDataUrl;
@@ -450,17 +412,6 @@ export class DefaultAccountManagementContribution extends Disposable implements 
 		}
 
 		return providerId === this.productService.defaultAccount?.authenticationProvider.enterpriseProviderId;
-	}
-
-	private getEnterpriseUrl(): URL | undefined {
-		if (!this.productService.defaultAccount) {
-			return undefined;
-		}
-		const value = this.configurationService.getValue(this.productService.defaultAccount.authenticationProvider.enterpriseProviderUriSetting);
-		if (!isString(value)) {
-			return undefined;
-		}
-		return new URL(value);
 	}
 
 	private registerSignInAction(authProviderId: string, scopes: string[]): void {

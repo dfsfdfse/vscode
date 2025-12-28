@@ -81,7 +81,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 			await this._fileService.writeFile(tasksJsonUri, VSBuffer.fromString(JSON.stringify(tasksJson, null, '\t')));
 			_progress.report({ message: 'Updated tasks.json file' });
 		}
-		_progress.report({ message: new MarkdownString(localize('copilotChat.fetchingTask', 'Resolving the task')) });
+		_progress.report({ message: new MarkdownString(localize('chat.fetchingTask', 'Resolving the task')) });
 
 		let task: Task | undefined;
 		const start = Date.now();
@@ -93,10 +93,10 @@ export class CreateAndRunTaskTool implements IToolImpl {
 			await timeout(100);
 		}
 		if (!task) {
-			return { content: [{ kind: 'text', value: `Task not found: ${args.task.label}` }], toolResultMessage: new MarkdownString(localize('copilotChat.taskNotFound', 'Task not found: `{0}`', args.task.label)) };
+			return { content: [{ kind: 'text', value: `Task not found: ${args.task.label}` }], toolResultMessage: new MarkdownString(localize('chat.taskNotFound', 'Task not found: `{0}`', args.task.label)) };
 		}
 
-		_progress.report({ message: new MarkdownString(localize('copilotChat.runningTask', 'Running task `{0}`', args.task.label)) });
+		_progress.report({ message: new MarkdownString(localize('chat.runningTask', 'Running task `{0}`', args.task.label)) });
 		const raceResult = await Promise.race([this._tasksService.run(task, undefined, TaskRunSource.ChatAgent), timeout(3000)]);
 		const result: ITaskSummary | undefined = raceResult && typeof raceResult === 'object' ? raceResult as ITaskSummary : undefined;
 
@@ -104,7 +104,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 		const resources = this._tasksService.getTerminalsForTasks(dependencyTasks ?? task);
 		const terminals = resources?.map(resource => this._terminalService.instances.find(t => t.resource.path === resource?.path && t.resource.scheme === resource.scheme)).filter(Boolean) as ITerminalInstance[];
 		if (!terminals || terminals.length === 0) {
-			return { content: [{ kind: 'text', value: `Task started but no terminal was found for: ${args.task.label}` }], toolResultMessage: new MarkdownString(localize('copilotChat.noTerminal', 'Task started but no terminal was found for: `{0}`', args.task.label)) };
+			return { content: [{ kind: 'text', value: `Task started but no terminal was found for: ${args.task.label}` }], toolResultMessage: new MarkdownString(localize('chat.noTerminal', 'Task started but no terminal was found for: `{0}`', args.task.label)) };
 		}
 		const store = new DisposableStore();
 		const terminalResults = await collectTerminalResults(
@@ -121,7 +121,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 		);
 		store.dispose();
 		for (const r of terminalResults) {
-			this._telemetryService.publicLog2?.<TaskToolEvent, TaskToolClassification>('copilotChat.runTaskTool.createAndRunTask', {
+			this._telemetryService.publicLog2?.<TaskToolEvent, TaskToolClassification>('chat.runTaskTool.createAndRunTask', {
 				taskId: args.task.label,
 				bufferLength: r.output.length ?? 0,
 				pollDurationMs: r.pollDurationMs ?? 0,

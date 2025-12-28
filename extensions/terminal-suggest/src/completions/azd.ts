@@ -286,7 +286,7 @@ const completionSpec: Fig.Spec = {
 		},
 		{
 			name: ['coding-agent'],
-			description: 'This extension configures GitHub Copilot Coding Agent access to Azure',
+			description: 'This extension configures AI coding agent access to Azure',
 		},
 		{
 			name: ['completion'],
@@ -1548,7 +1548,7 @@ const completionSpec: Fig.Spec = {
 				},
 				{
 					name: ['coding-agent'],
-					description: 'This extension configures GitHub Copilot Coding Agent access to Azure',
+					description: 'This extension configures AI coding agent access to Azure',
 				},
 				{
 					name: ['completion'],

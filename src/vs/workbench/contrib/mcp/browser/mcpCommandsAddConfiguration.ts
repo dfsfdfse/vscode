@@ -75,15 +75,15 @@ export const AssistedTypes = {
 	},
 };
 
-const enum AddConfigurationCopilotCommand {
+const enum AddConfigurationChatCommand {
 	/** Returns whether MCP enhanced setup is enabled. */
-	IsSupported = 'github.copilot.chat.mcp.setup.check',
+	IsSupported = 'chat.mcp.setup.check',
 
 	/** Takes an npm/pip package name, validates its owner. */
-	ValidatePackage = 'github.copilot.chat.mcp.setup.validatePackage',
+	ValidatePackage = 'chat.mcp.setup.validatePackage',
 
 	/** Returns the resolved MCP configuration. */
-	StartFlow = 'github.copilot.chat.mcp.setup.flow',
+	StartFlow = 'chat.mcp.setup.flow',
 }
 
 type ValidatePackageResult =
@@ -152,7 +152,7 @@ export class McpAddConfigurationCommand {
 
 		let aiSupported: boolean | undefined;
 		try {
-			aiSupported = await this._commandService.executeCommand<boolean>(AddConfigurationCopilotCommand.IsSupported);
+			aiSupported = await this._commandService.executeCommand<boolean>(AddConfigurationChatCommand.IsSupported);
 		} catch {
 			// ignored
 		}
@@ -175,7 +175,7 @@ export class McpAddConfigurationCommand {
 			}).filter(x => !!x);
 
 			items.push(
-				{ type: 'separator', label: localize('mcp.serverType.copilot', "Model-Assisted") },
+				{ type: 'separator', label: localize('mcp.serverType.ai', "Model-Assisted") },
 				...elligableTypes
 			);
 		}
@@ -329,7 +329,7 @@ export class McpAddConfigurationCommand {
 		});
 
 		this._commandService.executeCommand<ValidatePackageResult>(
-			AddConfigurationCopilotCommand.ValidatePackage,
+			AddConfigurationChatCommand.ValidatePackage,
 			{
 				type: packageType,
 				name: packageName,
@@ -399,7 +399,7 @@ export class McpAddConfigurationCommand {
 		}
 
 		const config = await this._commandService.executeCommand<AssistedServerConfiguration>(
-			AddConfigurationCopilotCommand.StartFlow,
+			AddConfigurationChatCommand.StartFlow,
 			{
 				name: packageName,
 				type: packageType

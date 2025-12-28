@@ -48,8 +48,8 @@ import { IThemeService } from '../../../../platform/theme/common/themeService.js
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { IAccessibilitySignalService } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IChatService } from '../../chat/common/chatService.js';
-import { IChatAgentService } from '../../chat/common/chatAgents.js';
+// import { IChatService } from '../../chat/common/chatService.js'; // REMOVED
+// import { IChatAgentService } from '../../chat/common/chatAgents.js'; // REMOVED
 import { IHostService } from '../../../services/host/browser/host.js';
 
 interface IWorkspaceFolderConfigurationResult {
@@ -96,8 +96,8 @@ export class TaskService extends AbstractTaskService {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 		@IAccessibilitySignalService accessibilitySignalService: IAccessibilitySignalService,
-		@IChatService _chatService: IChatService,
-		@IChatAgentService _chatAgentService: IChatAgentService,
+		// @IChatService _chatService: IChatService, // REMOVED
+		// @IChatAgentService _chatAgentService: IChatAgentService, // REMOVED
 		@IHostService _hostService: IHostService
 	) {
 		super(configurationService,
@@ -136,8 +136,8 @@ export class TaskService extends AbstractTaskService {
 			lifecycleService,
 			remoteAgentService,
 			instantiationService,
-			_chatService,
-			_chatAgentService,
+			// _chatService, // REMOVED
+			// _chatAgentService, // REMOVED
 			_hostService
 		);
 		this._register(lifecycleService.onBeforeShutdown(event => event.veto(this.beforeShutdown(), 'veto.tasks')));

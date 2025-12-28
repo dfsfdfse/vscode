@@ -1083,13 +1083,13 @@ suite('RunInTerminalTool', () => {
 	});
 
 	suite('TerminalProfileFetcher', () => {
-		suite('getCopilotProfile', () => {
+		suite('getChatProfile', () => {
 			(isWindows ? test : test.skip)('should return custom profile when configured', async () => {
 				runInTerminalTool.setBackendOs(OperatingSystem.Windows);
 				const customProfile = Object.freeze({ path: 'C:\\Windows\\System32\\powershell.exe', args: ['-NoProfile'] });
 				setConfig(TerminalChatAgentToolsSettingId.TerminalProfileWindows, customProfile);
 
-				const result = await runInTerminalTool.profileFetcher.getCopilotProfile();
+				const result = await runInTerminalTool.profileFetcher.getChatProfile();
 				strictEqual(result, customProfile);
 			});
 
@@ -1097,7 +1097,7 @@ suite('RunInTerminalTool', () => {
 				runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 				setConfig(TerminalChatAgentToolsSettingId.TerminalProfileLinux, null);
 
-				const result = await runInTerminalTool.profileFetcher.getCopilotProfile();
+				const result = await runInTerminalTool.profileFetcher.getChatProfile();
 				strictEqual(typeof result, 'object');
 				strictEqual((result as ITerminalProfile).path, 'bash');
 			});

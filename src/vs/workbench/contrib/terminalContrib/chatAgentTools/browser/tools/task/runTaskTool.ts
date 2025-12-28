@@ -81,7 +81,7 @@ export class RunTaskTool implements IToolImpl {
 		);
 		store.dispose();
 		for (const r of terminalResults) {
-			this._telemetryService.publicLog2?.<TaskToolEvent, TaskToolClassification>('copilotChat.runTaskTool.run', {
+			this._telemetryService.publicLog2?.<TaskToolEvent, TaskToolClassification>('chat.runTaskTool.run', {
 				taskId: args.id,
 				bufferLength: r.output.length ?? 0,
 				pollDurationMs: r.pollDurationMs ?? 0,

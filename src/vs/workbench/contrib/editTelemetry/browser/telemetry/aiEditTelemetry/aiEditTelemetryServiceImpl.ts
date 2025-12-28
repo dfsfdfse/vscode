@@ -7,7 +7,7 @@ import { EditSuggestionId } from '../../../../../../editor/common/textModelEditS
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
 import { TelemetryTrustedValue } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { DataChannelForwardingTelemetryService, forwardToChannelIf, isCopilotLikeExtension } from '../../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
+import { DataChannelForwardingTelemetryService } from '../../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
 import { IAiEditTelemetryService, IEditTelemetryCodeAcceptedData, IEditTelemetryCodeSuggestedData } from './aiEditTelemetryService.js';
 import { IRandomService } from '../../randomService.js';
 
@@ -87,8 +87,6 @@ export class AiEditTelemetryServiceImpl implements IAiEditTelemetryService {
 			modeId: data.modeId,
 			modelId: new TelemetryTrustedValue(data.modelId),
 			applyCodeBlockSuggestionId: data.applyCodeBlockSuggestionId as unknown as string,
-
-			...forwardToChannelIf(isCopilotLikeExtension(data.source?.extensionId)),
 		});
 
 		return suggestionId;
@@ -169,8 +167,6 @@ export class AiEditTelemetryServiceImpl implements IAiEditTelemetryService {
 			modelId: new TelemetryTrustedValue(data.modelId),
 			applyCodeBlockSuggestionId: data.applyCodeBlockSuggestionId as unknown as string,
 			acceptanceMethod: data.acceptanceMethod,
-
-			...forwardToChannelIf(isCopilotLikeExtension(data.source?.extensionId)),
 		});
 	}
 }

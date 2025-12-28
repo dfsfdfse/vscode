@@ -535,7 +535,7 @@ export async function showToolsPicker(
 		id: '_chat.toolPicker.closeAndOpenVirtualThreshold',
 		handler: () => {
 			treePicker.hide();
-			commandService.executeCommand('workbench.action.openSettings', 'github.copilot.chat.virtualTools.threshold');
+			commandService.executeCommand('workbench.action.openSettings', 'chat.virtualTools.threshold');
 		}
 	}));
 

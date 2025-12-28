@@ -429,7 +429,7 @@ export class RenameSymbolProcessor extends Disposable {
 		// return oldName === result.text ? RenameKind.yes : RenameKind.no;
 
 		try {
-			const result = await this._commandService.executeCommand<RenameKind>('github.copilot.nes.prepareRename', textModel.uri, position, oldName, newName, suggestItem.requestUuid);
+			const result = await this._commandService.executeCommand<RenameKind>('chat.nes.prepareRename', textModel.uri, position, oldName, newName, suggestItem.requestUuid);
 			if (result === undefined) {
 				return RenameKind.no;
 			} else {

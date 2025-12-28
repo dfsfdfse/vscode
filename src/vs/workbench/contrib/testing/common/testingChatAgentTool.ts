@@ -109,12 +109,6 @@ class RunTestTool implements IToolImpl {
 		source: ToolDataSource.Internal,
 		tags: [
 			'vscode_editing_with_tests',
-			'enable_other_tool_copilot_readFile',
-			'enable_other_tool_copilot_listDirectory',
-			'enable_other_tool_copilot_findFiles',
-			'enable_other_tool_copilot_runTests',
-			'enable_other_tool_copilot_runTestsWithCoverage',
-			'enable_other_tool_copilot_testFailure',
 		],
 	};
 

@@ -258,8 +258,6 @@ class TrackedDocumentInfo extends Disposable {
 			languageId: string;
 			statsUuid: string;
 			nesModifiedCount: number;
-			inlineCompletionsCopilotModifiedCount: number;
-			inlineCompletionsNESModifiedCount: number;
 			otherAIModifiedCount: number;
 			unknownModifiedCount: number;
 			userModifiedCount: number;
@@ -279,8 +277,6 @@ class TrackedDocumentInfo extends Disposable {
 			statsUuid: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The unique identifier for the telemetry event.' };
 
 			nesModifiedCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fraction of nes modified characters'; isMeasurement: true };
-			inlineCompletionsCopilotModifiedCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fraction of inline completions copilot modified characters'; isMeasurement: true };
-			inlineCompletionsNESModifiedCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fraction of inline completions nes modified characters'; isMeasurement: true };
 			otherAIModifiedCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fraction of other AI modified characters'; isMeasurement: true };
 			unknownModifiedCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fraction of unknown modified characters'; isMeasurement: true };
 			userModifiedCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fraction of user modified characters'; isMeasurement: true };
@@ -296,8 +292,6 @@ class TrackedDocumentInfo extends Disposable {
 			languageId: this._doc.document.languageId.get(),
 			statsUuid: statsUuid,
 			nesModifiedCount: data.nesModifiedCount,
-			inlineCompletionsCopilotModifiedCount: data.inlineCompletionsCopilotModifiedCount,
-			inlineCompletionsNESModifiedCount: data.inlineCompletionsNESModifiedCount,
 			otherAIModifiedCount: data.otherAIModifiedCount,
 			unknownModifiedCount: data.unknownModifiedCount,
 			userModifiedCount: data.userModifiedCount,
@@ -315,9 +309,6 @@ class TrackedDocumentInfo extends Disposable {
 		const getEditCategory = (source: EditSource) => {
 			if (source.category === 'ai' && source.kind === 'nes') { return 'nes'; }
 
-			if (source.category === 'ai' && source.kind === 'completion' && source.extensionId === 'github.copilot') { return 'inlineCompletionsCopilot'; }
-			if (source.category === 'ai' && source.kind === 'completion' && source.extensionId === 'github.copilot-chat' && source.providerId === 'completions') { return 'inlineCompletionsCopilot'; }
-			if (source.category === 'ai' && source.kind === 'completion' && source.extensionId === 'github.copilot-chat' && source.providerId === 'nes') { return 'inlineCompletionsNES'; }
 			if (source.category === 'ai' && source.kind === 'completion') { return 'inlineCompletionsOther'; }
 
 			if (source.category === 'ai') { return 'otherAI'; }
@@ -334,8 +325,6 @@ class TrackedDocumentInfo extends Disposable {
 
 		return {
 			nesModifiedCount: sums.nes ?? 0,
-			inlineCompletionsCopilotModifiedCount: sums.inlineCompletionsCopilot ?? 0,
-			inlineCompletionsNESModifiedCount: sums.inlineCompletionsNES ?? 0,
 			otherAIModifiedCount: sums.otherAI ?? 0,
 			userModifiedCount: sums.user ?? 0,
 			ideModifiedCount: sums.ide ?? 0,

@@ -36,7 +36,7 @@ import { IExtHostRpcService } from './extHostRpcService.js';
 import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
 import { IExtHostTunnelService } from './extHostTunnelService.js';
 import { IExtHostTerminalService } from './extHostTerminalService.js';
-import { IExtHostLanguageModels } from './extHostLanguageModels.js';
+// import { IExtHostLanguageModels } from './extHostLanguageModels.js'; // REMOVED
 import { Emitter, Event } from '../../../base/common/event.js';
 import { IExtensionActivationHost, checkActivateWorkspaceContainsExtension } from '../../services/extensions/common/workspaceContains.js';
 import { ExtHostSecretState, IExtHostSecretState } from './extHostSecretState.js';
@@ -138,7 +138,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		@IExtHostTerminalService extHostTerminalService: IExtHostTerminalService,
 		@IExtHostLocalizationService extHostLocalizationService: IExtHostLocalizationService,
 		@IExtHostManagedSockets private readonly _extHostManagedSockets: IExtHostManagedSockets,
-		@IExtHostLanguageModels private readonly _extHostLanguageModels: IExtHostLanguageModels,
+		// @IExtHostLanguageModels private readonly _extHostLanguageModels: IExtHostLanguageModels, // REMOVED
 	) {
 		super();
 		this._hostUtils = hostUtils;
@@ -502,7 +502,14 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	private _loadExtensionContext(extensionDescription: IExtensionDescription, extensionInternalStore: DisposableStore): Promise<vscode.ExtensionContext> {
 
-		const languageModelAccessInformation = this._extHostLanguageModels.createLanguageModelAccessInformation(extensionDescription);
+		// const languageModelAccessInformation = this._extHostLanguageModels.createLanguageModelAccessInformation(extensionDescription); // REMOVED
+		// Stub implementation for languageModelAccessInformation
+		const languageModelAccessInformation: vscode.LanguageModelAccessInformation = {
+			onDidChange: Event.None,
+			canSendRequest(chat: vscode.LanguageModelChat): boolean | undefined {
+				return undefined;
+			}
+		};
 		const globalState = extensionInternalStore.add(new ExtensionGlobalMemento(extensionDescription, this._storage));
 		const workspaceState = extensionInternalStore.add(new ExtensionMemento(extensionDescription.identifier.value, false, this._storage));
 		const secrets = extensionInternalStore.add(new ExtensionSecrets(extensionDescription, this._secretState));

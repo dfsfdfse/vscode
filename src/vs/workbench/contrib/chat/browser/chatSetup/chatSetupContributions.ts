@@ -11,11 +11,10 @@ import Severity from '../../../../../base/common/severity.js';
 import { equalsIgnoreCase } from '../../../../../base/common/strings.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
 import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
@@ -23,7 +22,6 @@ import { IEnvironmentService } from '../../../../../platform/environment/common/
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IMarkerService } from '../../../../../platform/markers/common/markers.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import product from '../../../../../platform/product/common/product.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
@@ -47,7 +45,7 @@ import { ChatViewContainerId, IChatWidgetService } from '../chat.js';
 import { chatViewsWelcomeRegistry } from '../viewsWelcome/chatViewsWelcome.js';
 import { ChatSetupAnonymous } from './chatSetup.js';
 import { ChatSetupController } from './chatSetupController.js';
-import { AICodeActionsHelper, AINewSymbolNamesProvider, ChatCodeActionsProvider, SetupAgent } from './chatSetupProviders.js';
+import { AINewSymbolNamesProvider, ChatCodeActionsProvider, SetupAgent } from './chatSetupProviders.js';
 import { ChatSetup } from './chatSetupRunner.js';
 
 const defaultChat = {
@@ -428,50 +426,6 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		//#endregion
 
 		//#region Editor Context Menu
-
-		function registerGenerateCodeCommand(coreCommand: 'chat.internal.explain' | 'chat.internal.fix' | 'chat.internal.review' | 'chat.internal.generateDocs' | 'chat.internal.generateTests', actualCommand: string): void {
-
-			CommandsRegistry.registerCommand(coreCommand, async accessor => {
-				const commandService = accessor.get(ICommandService);
-				const codeEditorService = accessor.get(ICodeEditorService);
-				const markerService = accessor.get(IMarkerService);
-
-				switch (coreCommand) {
-					case 'chat.internal.explain':
-					case 'chat.internal.fix': {
-						const textEditor = codeEditorService.getActiveCodeEditor();
-						const uri = textEditor?.getModel()?.uri;
-						const range = textEditor?.getSelection();
-						if (!uri || !range) {
-							return;
-						}
-
-						const markers = AICodeActionsHelper.warningOrErrorMarkersAtRange(markerService, uri, range);
-
-						const actualCommand = coreCommand === 'chat.internal.explain'
-							? AICodeActionsHelper.explainMarkers(markers)
-							: AICodeActionsHelper.fixMarkers(markers, range);
-
-						await commandService.executeCommand(actualCommand.id, ...(actualCommand.arguments ?? []));
-
-						break;
-					}
-					case 'chat.internal.review':
-					case 'chat.internal.generateDocs':
-					case 'chat.internal.generateTests': {
-						const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID);
-						if (result) {
-							await commandService.executeCommand(actualCommand);
-						}
-					}
-				}
-			});
-		}
-		registerGenerateCodeCommand('chat.internal.explain', 'github.copilot.chat.explain');
-		registerGenerateCodeCommand('chat.internal.fix', 'github.copilot.chat.fix');
-		registerGenerateCodeCommand('chat.internal.review', 'github.copilot.chat.review');
-		registerGenerateCodeCommand('chat.internal.generateDocs', 'github.copilot.chat.generateDocs');
-		registerGenerateCodeCommand('chat.internal.generateTests', 'github.copilot.chat.generateTests');
 
 		const internalGenerateCodeContext = ContextKeyExpr.and(
 			ChatContextKeys.Setup.hidden.negate(),

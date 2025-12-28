@@ -180,7 +180,7 @@ export async function createRunInTerminalToolData(
 	const instantiationService = accessor.get(IInstantiationService);
 
 	const profileFetcher = instantiationService.createInstance(TerminalProfileFetcher);
-	const shell = await profileFetcher.getCopilotShell();
+	const shell = await profileFetcher.getChatProfile().then(p => p.path);
 	const os = await profileFetcher.osBackend;
 
 	let modelDescription: string;
@@ -354,7 +354,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		const instance = context.chatSessionId ? this._sessionTerminalAssociations.get(context.chatSessionId)?.instance : undefined;
 		const [os, shell, cwd] = await Promise.all([
 			this._osBackend,
-			this._profileFetcher.getCopilotShell(),
+			this._profileFetcher.getChatProfile().then(p => p.path),
 			(async () => {
 				let cwd = await instance?.getCwdResource();
 				if (!cwd) {
@@ -791,7 +791,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
 	private async _initBackgroundTerminal(chatSessionId: string, termId: string, terminalToolSessionId: string | undefined, token: CancellationToken): Promise<IToolTerminal> {
 		this._logService.debug(`RunInTerminalTool: Creating background terminal with ID=${termId}`);
-		const profile = await this._profileFetcher.getCopilotProfile();
+		const profile = await this._profileFetcher.getChatProfile();
 		const toolTerminal = await this._terminalToolCreator.createTerminal(profile, token);
 		this._terminalChatService.registerTerminalInstanceWithToolSession(terminalToolSessionId, toolTerminal.instance);
 		this._terminalChatService.registerTerminalInstanceWithChatSession(chatSessionId, toolTerminal.instance);
@@ -813,7 +813,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			this._terminalChatService.registerTerminalInstanceWithToolSession(terminalToolSessionId, cachedTerminal.instance);
 			return cachedTerminal;
 		}
-		const profile = await this._profileFetcher.getCopilotProfile();
+		const profile = await this._profileFetcher.getChatProfile();
 		const toolTerminal = await this._terminalToolCreator.createTerminal(profile, token);
 		this._terminalChatService.registerTerminalInstanceWithToolSession(terminalToolSessionId, toolTerminal.instance);
 		this._terminalChatService.registerTerminalInstanceWithChatSession(chatSessionId, toolTerminal.instance);
@@ -981,7 +981,7 @@ export class TerminalProfileFetcher {
 		this.osBackend = this._remoteAgentService.getEnvironment().then(remoteEnv => remoteEnv?.os ?? OS);
 	}
 
-	async getCopilotProfile(): Promise<ITerminalProfile> {
+	async getChatProfile(): Promise<ITerminalProfile> {
 		const os = await this.osBackend;
 
 		// Check for chat agent terminal profile first
@@ -1009,8 +1009,8 @@ export class TerminalProfileFetcher {
 		return { ...defaultProfile, icon: undefined };
 	}
 
-	async getCopilotShell(): Promise<string> {
-		return (await this.getCopilotProfile()).path;
+	async getChatShell(): Promise<string> {
+		return (await this.getChatProfile()).path;
 	}
 
 	private _getChatTerminalProfile(os: OperatingSystem): ITerminalProfile | undefined {

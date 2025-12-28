@@ -300,7 +300,6 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 		this.sentimentObs = observableFromEvent(this.onDidChangeSentiment, () => this.sentiment);
 
 		if ((isWeb && !environmentService.remoteAuthority)) {
-			ChatEntitlementContextKeys.Setup.hidden.bindTo(this.contextKeyService).set(true); // hide copilot UI on web if unsupported
 			return;
 		}
 
@@ -549,12 +548,11 @@ interface IEntitlementsResponse extends ILegacyQuotaSnapshotResponse {
 	readonly assigned_date: string;
 	readonly can_signup_for_limited: boolean;
 	readonly chat_enabled: boolean;
-	readonly copilot_plan: string;
 	readonly organization_login_list: string[];
 	readonly analytics_tracking_id: string;
-	readonly limited_user_reset_date?: string; 	// for Copilot Free
-	readonly quota_reset_date?: string; 		// for all other Copilot SKUs
-	readonly quota_reset_date_utc?: string; 	// for all other Copilot SKUs (includes time)
+	readonly limited_user_reset_date?: string;
+	readonly quota_reset_date?: string;
+	readonly quota_reset_date_utc?: string;
 	readonly quota_snapshots?: {
 		chat?: IQuotaSnapshotResponse;
 		completions?: IQuotaSnapshotResponse;
@@ -792,20 +790,11 @@ export class ChatEntitlementRequests extends Disposable {
 		}
 
 		let entitlement: ChatEntitlement;
-		if (entitlementsResponse.access_type_sku === 'free_limited_copilot') {
+		if (entitlementsResponse.access_type_sku === 'free_limited') {
 			entitlement = ChatEntitlement.Free;
 		} else if (entitlementsResponse.can_signup_for_limited) {
 			entitlement = ChatEntitlement.Available;
-		} else if (entitlementsResponse.copilot_plan === 'individual') {
-			entitlement = ChatEntitlement.Pro;
-		} else if (entitlementsResponse.copilot_plan === 'individual_pro') {
-			entitlement = ChatEntitlement.ProPlus;
-		} else if (entitlementsResponse.copilot_plan === 'business') {
-			entitlement = ChatEntitlement.Business;
-		} else if (entitlementsResponse.copilot_plan === 'enterprise') {
-			entitlement = ChatEntitlement.Enterprise;
 		} else if (entitlementsResponse.chat_enabled) {
-			// This should never happen as we exhaustively list the plans above. But if a new plan is added in the future older clients won't break
 			entitlement = ChatEntitlement.Pro;
 		} else {
 			entitlement = ChatEntitlement.Unavailable;
@@ -836,7 +825,7 @@ export class ChatEntitlementRequests extends Disposable {
 		if (ChatEntitlementRequests.providerId(this.configurationService) === defaultChat.provider.enterprise.id) {
 			try {
 				const enterpriseUrl = new URL(this.configurationService.getValue(defaultChat.providerUriSetting));
-				return `${enterpriseUrl.protocol}//api.${enterpriseUrl.hostname}${enterpriseUrl.port ? ':' + enterpriseUrl.port : ''}/copilot_internal/user`;
+				return `${enterpriseUrl.protocol}//api.${enterpriseUrl.hostname}${enterpriseUrl.port ? ':' + enterpriseUrl.port : ''}/user`;
 			} catch (error) {
 				this.logService.error(error);
 			}
@@ -1032,7 +1021,7 @@ export class ChatEntitlementRequests extends Disposable {
 		if (!this.lifecycleService.willShutdown) {
 			const { confirmed } = await this.dialogService.confirm({
 				type: Severity.Error,
-				message: localize('unknownSignUpError', "An error occurred while signing up for the GitHub Copilot Free plan. Would you like to try again?"),
+				message: localize('unknownSignUpError', "An error occurred while signing up. Would you like to try again?"),
 				detail,
 				primaryButton: localize('retry', "Retry")
 			});
@@ -1049,7 +1038,7 @@ export class ChatEntitlementRequests extends Disposable {
 		if (!this.lifecycleService.willShutdown) {
 			this.dialogService.prompt({
 				type: Severity.Error,
-				message: localize('unprocessableSignUpError', "An error occurred while signing up for the GitHub Copilot Free plan."),
+				message: localize('unprocessableSignUpError', "An error occurred while signing up for the free plan."),
 				detail: logDetails,
 				buttons: [
 					{
@@ -1073,7 +1062,6 @@ export class ChatEntitlementRequests extends Disposable {
 			providerId,
 			scopes,
 			{
-				extraAuthorizeParameters: { get_started_with: 'copilot-vscode' },
 				provider: options?.useSocialProvider
 			});
 
@@ -1249,7 +1237,7 @@ export class ChatEntitlementContext extends Disposable {
 		}
 
 		if (isAnonymous(this.configurationService, this._state.entitlement, this._state)) {
-			this._state.sku = 'no_auth_limited_copilot'; // no-auth users have a fixed SKU
+			this._state.sku = 'no_auth_limited'; // no-auth users have a fixed SKU
 		}
 
 		if (oldState === JSON.stringify(this._state)) {
@@ -1283,7 +1271,7 @@ export class ChatEntitlementContext extends Disposable {
 		this.enterpriseContextKey.set(state.entitlement === ChatEntitlement.Enterprise);
 
 		this.organisationsContextKey.set(state.organisations);
-		this.isInternalContextKey.set(Boolean(state.organisations?.some(org => org === 'github' || org === 'microsoft' || org === 'ms-copilot' || org === 'MicrosoftCopilot')));
+		this.isInternalContextKey.set(Boolean(state.organisations?.some(org => org === 'github' || org === 'microsoft')));
 		this.skuContextKey.set(state.sku);
 
 		this.hiddenContext.set(!!state.hidden);

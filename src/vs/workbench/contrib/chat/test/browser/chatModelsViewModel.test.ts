@@ -167,7 +167,7 @@ suite('ChatModelsViewModel', () => {
 		});
 
 		languageModelsService.addModel('copilot', 'copilot-gpt-4', {
-			extension: new ExtensionIdentifier('github.copilot'),
+			extension: new ExtensionIdentifier('chat.provider'),
 			id: 'gpt-4',
 			name: 'GPT-4',
 			family: 'gpt-4',
@@ -185,7 +185,7 @@ suite('ChatModelsViewModel', () => {
 		});
 
 		languageModelsService.addModel('copilot', 'copilot-gpt-4o', {
-			extension: new ExtensionIdentifier('github.copilot'),
+			extension: new ExtensionIdentifier('chat.provider'),
 			id: 'gpt-4o',
 			name: 'GPT-4o',
 			family: 'gpt-4',
@@ -555,7 +555,7 @@ suite('ChatModelsViewModel', () => {
 		});
 
 		service.addModel('copilot', 'copilot-gpt-4', {
-			extension: new ExtensionIdentifier('github.copilot'),
+			extension: new ExtensionIdentifier('chat.provider'),
 			id: 'gpt-4',
 			name: 'GPT-4',
 			family: 'gpt-4',
@@ -574,7 +574,7 @@ suite('ChatModelsViewModel', () => {
 
 		if (includeSecondModel) {
 			service.addModel('copilot', 'copilot-gpt-4o', {
-				extension: new ExtensionIdentifier('github.copilot'),
+				extension: new ExtensionIdentifier('chat.provider'),
 				id: 'gpt-4o',
 				name: 'GPT-4o',
 				family: 'gpt-4',

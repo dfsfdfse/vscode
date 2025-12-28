@@ -30,7 +30,7 @@ export function toolResultDetailsFromResponse(terminalResults: { output: string;
 export function toolResultMessageFromResponse(result: ITaskSummary | undefined, taskLabel: string, toolResultDetails: (URI | Location)[], terminalResults: { output: string; resources?: ILinkLocation[]; state: OutputMonitorState }[], getOutputTool?: boolean, isBackground?: boolean): MarkdownString {
 	let resultSummary = '';
 	if (result?.exitCode) {
-		resultSummary = localize('copilotChat.taskFailedWithExitCode', 'Task `{0}` failed with exit code {1}.', taskLabel, result.exitCode);
+		resultSummary = localize('chat.taskFailedWithExitCode', 'Task `{0}` failed with exit code {1}.', taskLabel, result.exitCode);
 	} else {
 		resultSummary += `\`${taskLabel}\` task `;
 		const problemCount = toolResultDetails.length;

@@ -51,7 +51,7 @@ export class ToolTerminalCreator {
 	}
 
 	async createTerminal(shellOrProfile: string | ITerminalProfile, token: CancellationToken): Promise<IToolTerminal> {
-		const instance = await this._createCopilotTerminal(shellOrProfile);
+		const instance = await this._createChatTerminal(shellOrProfile);
 		const toolTerminal: IToolTerminal = {
 			instance,
 			shellIntegrationQuality: ShellIntegrationQuality.None,
@@ -138,13 +138,13 @@ export class ToolTerminalCreator {
 		}
 	}
 
-	private _createCopilotTerminal(shellOrProfile: string | ITerminalProfile) {
+	private _createChatTerminal(shellOrProfile: string | ITerminalProfile) {
 		const config: IShellLaunchConfig = {
 			icon: ThemeIcon.fromId(Codicon.chatSparkle.id),
 			hideFromUser: true,
 			forcePersist: true,
 			env: {
-				// Avoid making `git diff` interactive when called from copilot
+				// Avoid making `git diff` interactive when called from chat agent
 				GIT_PAGER: 'cat',
 			}
 		};

@@ -12,7 +12,7 @@ import { IInstantiationService } from '../../../../../platform/instantiation/com
 import { EditSourceData, IDocumentWithAnnotatedEdits, createDocWithJustReason } from '../helpers/documentWithAnnotatedEdits.js';
 import { IAiEditTelemetryService } from './aiEditTelemetry/aiEditTelemetryService.js';
 import type { ScmRepoAdapter } from './scmAdapter.js';
-import { forwardToChannelIf, isCopilotLikeExtension } from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
+import { forwardToChannelIf } from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
 import { ProviderId } from '../../../../../editor/common/languages.js';
 import { ArcTelemetryReporter } from './arcTelemetryReporter.js';
 import { IRandomService } from '../randomService.js';
@@ -92,7 +92,7 @@ export class EditTelemetryReportInlineEditArcSender extends Disposable {
 					currentLineCount: res.currentLineCount,
 					currentDeletedLineCount: res.currentDeletedLineCount,
 
-					...forwardToChannelIf(isCopilotLikeExtension(data.$extensionId)),
+					...forwardToChannelIf(false),
 				});
 			}, () => {
 				this._store.deleteAndLeak(reporter);
@@ -203,7 +203,7 @@ export class EditTelemetryReportEditArcForChatOrInlineChatSender extends Disposa
 					comment: 'Reports the accepted and retained character count for an inline completion/edit. @sentToGitHub';
 
 					sourceKeyCleaned: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The key of the edit source.' };
-					extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension id (copilot or copilot-chat); which provided this inline completion.' };
+					extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension id which provided this inline completion.' };
 					extensionVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The version of the extension.' };
 					opportunityId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Unique identifier for an opportunity to show an inline completion or NES.' };
 					editSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session id.' };
@@ -251,8 +251,6 @@ export class EditTelemetryReportEditArcForChatOrInlineChatSender extends Disposa
 					arc: res.arc,
 					currentLineCount: res.currentLineCount,
 					currentDeletedLineCount: res.currentDeletedLineCount,
-
-					...forwardToChannelIf(isCopilotLikeExtension(data.props.$extensionId)),
 				});
 			}, () => {
 				this._store.deleteAndLeak(reporter);

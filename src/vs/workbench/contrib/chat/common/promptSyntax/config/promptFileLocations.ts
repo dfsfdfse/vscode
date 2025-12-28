@@ -28,9 +28,9 @@ export const LEGACY_MODE_FILE_EXTENSION = '.chatmode.md';
 export const AGENT_FILE_EXTENSION = '.agent.md';
 
 /**
- * Copilot custom instructions file name.
+ * Custom instructions file name.
  */
-export const COPILOT_CUSTOM_INSTRUCTIONS_FILENAME = 'copilot-instructions.md';
+export const COPILOT_CUSTOM_INSTRUCTIONS_FILENAME = 'instructions.md';
 
 
 /**
@@ -65,7 +65,7 @@ export const DEFAULT_AGENT_SKILLS_WORKSPACE_FOLDERS = [
  * Default agent skills user home source folders.
  */
 export const DEFAULT_AGENT_SKILLS_USER_HOME_FOLDERS = [
-	{ path: '.copilot/skills', type: 'copilot-personal' },
+	{ path: '.vscode/skills', type: 'vscode-personal' },
 	{ path: '.claude/skills', type: 'claude-personal' }
 ] as const;
 
