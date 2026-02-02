@@ -7,15 +7,14 @@ import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { IObservable, runOnChange } from '../../../../../base/common/observable.js';
 import { AnnotatedStringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { EditDeltaInfo, EditSuggestionId, ITextModelEditSourceMetadata } from '../../../../../editor/common/textModelEditSource.js';
+import { EditSuggestionId, ITextModelEditSourceMetadata } from '../../../../../editor/common/textModelEditSource.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { EditSourceData, IDocumentWithAnnotatedEdits, createDocWithJustReason } from '../helpers/documentWithAnnotatedEdits.js';
-import { IAiEditTelemetryService } from './aiEditTelemetry/aiEditTelemetryService.js';
 import type { ScmRepoAdapter } from './scmAdapter.js';
 import { forwardToChannelIf } from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
-import { ProviderId } from '../../../../../editor/common/languages.js';
 import { ArcTelemetryReporter } from './arcTelemetryReporter.js';
 import { IRandomService } from '../randomService.js';
+
 
 export class EditTelemetryReportInlineEditArcSender extends Disposable {
 	constructor(
@@ -103,8 +102,7 @@ export class EditTelemetryReportInlineEditArcSender extends Disposable {
 
 export class CreateSuggestionIdForChatOrInlineChatCaller extends Disposable {
 	constructor(
-		docWithAnnotatedEdits: IDocumentWithAnnotatedEdits<EditSourceData>,
-		@IAiEditTelemetryService private readonly _aiEditTelemetryService: IAiEditTelemetryService,
+		docWithAnnotatedEdits: IDocumentWithAnnotatedEdits<EditSourceData>
 	) {
 		super();
 
@@ -132,20 +130,6 @@ export class CreateSuggestionIdForChatOrInlineChatCaller extends Disposable {
 				feature = 'inlineChat';
 			}
 
-			const providerId = new ProviderId(data.props.$extensionId, data.props.$extensionVersion, data.props.$providerId);
-
-			// TODO@hediet tie this suggestion id to hunks, so acceptance can be correlated.
-			this._aiEditTelemetryService.createSuggestionId({
-				applyCodeBlockSuggestionId,
-				languageId: data.props.$$languageId,
-				presentation: 'highlightedEdit',
-				feature,
-				source: providerId,
-				modelId: data.props.$modelId,
-				// eslint-disable-next-line local/code-no-any-casts
-				modeId: data.props.$$mode as any,
-				editDeltaInfo: EditDeltaInfo.fromEdit(edit, _prev),
-			});
 		}));
 	}
 }
